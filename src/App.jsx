@@ -49,7 +49,7 @@ function App() {
   const itemLabel = useMemo(() => {
     if (!preview) return '';
     const count = preview.count || 1;
-    return count === 1 ? '1 piesă' : `${count} piese`;
+    return count === 1 ? '1 track' : `${count} tracks`;
   }, [preview]);
 
   useEffect(() => () => clearInterval(pollRef.current), []);
@@ -79,7 +79,7 @@ function App() {
         body: JSON.stringify({ url: targetUrl.trim(), mode: targetMode, limit }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Linkul nu a putut fi analizat.');
+      if (!response.ok) throw new Error(data.error || 'The link could not be analyzed.');
       setPreview(data);
       setMetadata({
         title: data.title || '',
@@ -109,11 +109,11 @@ function App() {
       const clipboardText = await navigator.clipboard.readText();
       const clipboardUrl = extractYouTubeUrl(clipboardText);
       if (!clipboardUrl) {
-        setClipboardStatus('Clipboard-ul nu conține un link YouTube.');
+        setClipboardStatus('The clipboard does not contain a YouTube link.');
         return;
       }
       if (autoScannedUrlsRef.current.has(clipboardUrl)) {
-        setClipboardStatus('Link deja scanat — ignorat.');
+        setClipboardStatus('Link already scanned — ignored.');
         return;
       }
 
@@ -121,14 +121,14 @@ function App() {
       const inferredMode = parsed.pathname === '/playlist' ? 'playlist' : mode;
       setUrl(clipboardUrl);
       if (inferredMode !== mode) setMode(inferredMode);
-      setClipboardStatus('Link preluat. Pornesc analiza…');
+      setClipboardStatus('Link detected. Starting analysis…');
       const succeeded = await runInspect(clipboardUrl, inferredMode, 'clipboard');
-      setClipboardStatus(succeeded ? 'Link preluat și analizat automat.' : 'Link preluat, dar analiza a eșuat.');
+      setClipboardStatus(succeeded ? 'Link detected and analyzed automatically.' : 'Link detected, but analysis failed.');
     } catch (err) {
       if (err?.name === 'NotAllowedError') {
-        setClipboardStatus('Accesul la clipboard nu este permis. Folosește ⌘V.');
+        setClipboardStatus('Clipboard access was denied. Use Ctrl+V / ⌘V.');
       } else {
-        setClipboardStatus('Nu am putut citi clipboard-ul. Folosește ⌘V.');
+        setClipboardStatus('The clipboard could not be read. Use Ctrl+V / ⌘V.');
       }
     } finally {
       clipboardInFlightRef.current = false;
@@ -151,7 +151,7 @@ function App() {
         }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Descărcarea nu a putut porni.');
+      if (!response.ok) throw new Error(data.error || 'The download could not start.');
       setJob(data);
       pollRef.current = setInterval(() => pollJob(data.id), 800);
       pollJob(data.id);
@@ -173,7 +173,7 @@ function App() {
       }
       if (data.status === 'error') {
         clearInterval(pollRef.current);
-        setError(data.error || 'Descărcarea s-a oprit.');
+        setError(data.error || 'The download stopped.');
         setPhase('error');
       }
     } catch (err) {
@@ -185,27 +185,27 @@ function App() {
 
   return (
     <main>
-      <nav className="nav shell" aria-label="Navigare principală">
-        <a className="brand" href="#top" aria-label="Sonora — început">
+      <nav className="nav shell" aria-label="Main navigation">
+        <a className="brand" href="#top" aria-label="Sonora — home">
           <span className="brand-mark"><Icon name="music" size={18} /></span>
           <span>SONORA</span>
         </a>
-        <div className="local-badge"><span /> rulează local</div>
+        <div className="local-badge"><span /> running locally</div>
       </nav>
 
       <section className="hero shell" id="top">
         <div className="eyebrow"><Icon name="spark" size={15} /> Local audio desk</div>
-        <h1>Din link în<br/><em>bibliotecă.</em></h1>
-        <p className="hero-copy">Audio curat, artwork încorporat și taguri pe care le poți corecta înainte de export.</p>
+        <h1>From link to<br/><em>library.</em></h1>
+        <p className="hero-copy">Clean audio, embedded artwork, and tags you can correct before export.</p>
 
         <div className="workspace-card">
-          <div className="mode-switch" role="tablist" aria-label="Tip descărcare">
-            <button className={mode === 'single' ? 'active' : ''} onClick={() => selectMode('single')} role="tab" aria-selected={mode === 'single'}>O piesă</button>
+          <div className="mode-switch" role="tablist" aria-label="Download type">
+            <button className={mode === 'single' ? 'active' : ''} onClick={() => selectMode('single')} role="tab" aria-selected={mode === 'single'}>Single track</button>
             <button className={mode === 'playlist' ? 'active' : ''} onClick={() => selectMode('playlist')} role="tab" aria-selected={mode === 'playlist'}>Playlist / Mix</button>
           </div>
 
           <form onSubmit={inspect}>
-            <label className="field-label" htmlFor="youtube-url">Link YouTube sau YouTube Music</label>
+            <label className="field-label" htmlFor="youtube-url">YouTube or YouTube Music link</label>
             <div className="url-field">
               <Icon name="link" />
               <input
@@ -219,15 +219,15 @@ function App() {
                 required
                 autoComplete="off"
               />
-              {url && <button type="button" className="clear-button" onClick={() => { setUrl(''); resetResult(); }} aria-label="Șterge linkul"><Icon name="x" size={17} /></button>}
+              {url && <button type="button" className="clear-button" onClick={() => { setUrl(''); resetResult(); }} aria-label="Clear link"><Icon name="x" size={17} /></button>}
             </div>
             <p className={`clipboard-hint${clipboardStatus ? ' has-status' : ''}`} aria-live="polite">
-              {clipboardStatus || 'Click în câmp: preiau și analizez automat linkul YouTube din clipboard.'}
+              {clipboardStatus || 'Click the field to detect and analyze a YouTube link from your clipboard.'}
             </p>
 
             <div className="options-row">
               <div>
-                <label className="field-label" htmlFor="quality">Calitate export</label>
+                <label className="field-label" htmlFor="quality">Export quality</label>
                 <select id="quality" value={quality} onChange={(e) => setQuality(e.target.value)}>
                   <option value="320">MP3 · 320 kbps</option>
                   <option value="256">MP3 · 256 kbps</option>
@@ -236,18 +236,18 @@ function App() {
               </div>
               {mode === 'playlist' && (
                 <div>
-                  <label className="field-label" htmlFor="limit">Limită piese</label>
+                  <label className="field-label" htmlFor="limit">Track limit</label>
                   <select id="limit" value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
-                    <option value="10">Primele 10</option>
-                    <option value="25">Primele 25</option>
-                    <option value="50">Primele 50</option>
-                    <option value="100">Primele 100</option>
+                    <option value="10">First 10</option>
+                    <option value="25">First 25</option>
+                    <option value="50">First 50</option>
+                    <option value="100">First 100</option>
                   </select>
                 </div>
               )}
               <button className="inspect-button" type="submit" disabled={!canInspect}>
                 {phase === 'inspecting' ? <span className="spinner" /> : <Icon name="arrow" />}
-                {phase === 'inspecting' ? 'Analizez…' : 'Analizează'}
+                {phase === 'inspecting' ? 'Analyzing…' : 'Analyze'}
               </button>
             </div>
           </form>
@@ -263,37 +263,37 @@ function App() {
               <div className="preview-body">
                 <div className="preview-head">
                   <div>
-                    <p className="kicker">{mode === 'single' ? 'Metadate detectate' : 'Colecție detectată'}</p>
+                    <p className="kicker">{mode === 'single' ? 'Metadata detected' : 'Collection detected'}</p>
                     <h2>{preview.title}</h2>
-                    <p>{preview.artist || preview.channel || 'Artist necunoscut'}</p>
+                    <p>{preview.artist || preview.channel || 'Unknown artist'}</p>
                   </div>
-                  <span className="verified"><Icon name="check" size={14} /> gata</span>
+                  <span className="verified"><Icon name="check" size={14} /> ready</span>
                 </div>
 
                 {mode === 'single' ? (
                   <div className="metadata-grid">
-                    <label>Titlu<input value={metadata.title} onChange={(e) => setMetadata({ ...metadata, title: e.target.value })} maxLength={160} /></label>
+                    <label>Title<input value={metadata.title} onChange={(e) => setMetadata({ ...metadata, title: e.target.value })} maxLength={160} /></label>
                     <label>Artist<input value={metadata.artist} onChange={(e) => setMetadata({ ...metadata, artist: e.target.value })} maxLength={120} /></label>
-                    <label>Album <span>opțional</span><input value={metadata.album} onChange={(e) => setMetadata({ ...metadata, album: e.target.value })} maxLength={120} /></label>
+                    <label>Album <span>optional</span><input value={metadata.album} onChange={(e) => setMetadata({ ...metadata, album: e.target.value })} maxLength={120} /></label>
                   </div>
                 ) : preview.entries?.length > 0 && (
                   <ol className="track-list">
                     {preview.entries.slice(0, 4).map((entry, index) => <li key={entry.id || index}><span>{String(index + 1).padStart(2, '0')}</span><b>{entry.title}</b><small>{entry.artist || entry.channel || ''}</small></li>)}
-                    {preview.entries.length > 4 && <li className="more-row">+ încă {preview.entries.length - 4} piese</li>}
+                    {preview.entries.length > 4 && <li className="more-row">+ {preview.entries.length - 4} more tracks</li>}
                   </ol>
                 )}
 
                 {phase !== 'downloading' && phase !== 'complete' && (
                   <button className="download-button" onClick={startDownload} disabled={mode === 'single' && (!metadata.title.trim() || !metadata.artist.trim())}>
-                    <Icon name="download" /> Descarcă {mode === 'single' ? 'MP3' : 'playlistul'}
+                    <Icon name="download" /> Download {mode === 'single' ? 'MP3' : 'playlist'}
                   </button>
                 )}
 
                 {(phase === 'downloading' || phase === 'complete') && job && (
                   <div className="progress-area" aria-live="polite">
-                    <div className="progress-copy"><span>{phase === 'complete' ? 'Export terminat' : job.message || 'Pregătesc audio…'}</span><b>{Math.round(job.progress || 0)}%</b></div>
+                    <div className="progress-copy"><span>{phase === 'complete' ? 'Export complete' : job.message || 'Preparing audio…'}</span><b>{Math.round(job.progress || 0)}%</b></div>
                     <div className="progress-track"><span style={{ width: `${job.progress || 0}%` }} /></div>
-                    {phase === 'complete' && <a className="download-button success" href={`/api/downloads/${job.id}/file`}><Icon name="download" /> Salvează {job.kind === 'zip' ? 'ZIP-ul' : 'MP3-ul'}</a>}
+                    {phase === 'complete' && <a className="download-button success" href={`/api/downloads/${job.id}/file`}><Icon name="download" /> Save {job.kind === 'zip' ? 'ZIP' : 'MP3'}</a>}
                   </div>
                 )}
               </div>
@@ -302,15 +302,15 @@ function App() {
         </div>
       </section>
 
-      <section className="trust-strip shell" aria-label="Detalii export">
-        <div><span>01</span><strong>Artwork inclus</strong><p>Coperta disponibilă este scrisă direct în fișier.</p></div>
-        <div><span>02</span><strong>Taguri editabile</strong><p>Titlu, artist și album corectabile înainte de export.</p></div>
-        <div><span>03</span><strong>Doar pe dispozitivul tău</strong><p>Serverul ascultă exclusiv pe 127.0.0.1.</p></div>
+      <section className="trust-strip shell" aria-label="Export details">
+        <div><span>01</span><strong>Artwork included</strong><p>The available cover is embedded directly in the file.</p></div>
+        <div><span>02</span><strong>Editable tags</strong><p>Correct title, artist, and album before export.</p></div>
+        <div><span>03</span><strong>Only on your device</strong><p>The server listens exclusively on 127.0.0.1.</p></div>
       </section>
 
       <footer className="shell">
-        <p>Folosește Sonora numai pentru conținut propriu, licențiat sau pentru care ai permisiune.</p>
-        <p>320 kbps este formatul exportului; calitatea reală rămâne limitată de sursa YouTube.</p>
+        <p>Use Sonora only for content you own, license, or have permission to download.</p>
+        <p>320 kbps is the output bitrate; actual quality remains limited by the YouTube source.</p>
       </footer>
     </main>
   );

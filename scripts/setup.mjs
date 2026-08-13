@@ -24,7 +24,7 @@ function run(command, args) {
       windowsHide: true,
     });
     child.on('error', reject);
-    child.on('close', (code) => code === 0 ? resolve() : reject(new Error(`${command} s-a oprit cu codul ${code}.`)));
+    child.on('close', (code) => code === 0 ? resolve() : reject(new Error(`${command} exited with code ${code}.`)));
   });
 }
 
@@ -36,15 +36,15 @@ async function runWithRetry(command, args, attempts = 2) {
       return;
     } catch (error) {
       lastError = error;
-      if (attempt < attempts) console.warn('\nInstalarea npm a eșuat temporar. Reîncerc o dată…\n');
+      if (attempt < attempts) console.warn('\nnpm installation failed temporarily. Retrying once…\n');
     }
   }
   throw lastError;
 }
 
 if (!isVersionSupported(currentNode, minimumNode)) {
-  console.error(`\nSonora necesită Node.js 22.12 sau mai nou. Ai versiunea ${process.versions.node}.`);
-  console.error('Descarcă versiunea LTS de la https://nodejs.org/ și rulează din nou scriptul.\n');
+  console.error(`\nSonora requires Node.js 22.12 or newer. Detected ${process.versions.node}.`);
+  console.error('Download the current LTS release from https://nodejs.org/ and run this script again.\n');
   process.exit(1);
 }
 
@@ -53,19 +53,19 @@ console.log(`\nSonora setup — ${process.platform}/${process.arch}, Node ${proc
 try {
   if (!skipInstall) {
     const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-    console.log('1/3 Instalez dependențele npm din lockfile…');
+    console.log('1/3 Installing npm dependencies from the lockfile…');
     await runWithRetry(npmCommand, ['ci', '--no-audit', '--no-fund']);
   } else {
-    console.log('1/3 Dependențele npm au fost păstrate (--skip-install).');
+    console.log('1/3 Keeping existing npm dependencies (--skip-install).');
   }
 
   const { installYtDlp, resolveFfmpeg, toolVersion } = await import('./runtime-tools.mjs');
-  console.log('2/3 Pregătesc yt-dlp…');
+  console.log('2/3 Preparing yt-dlp…');
   const ytDlpPath = await installYtDlp({ force: forceTools });
 
-  console.log('3/3 Verific executabilele…');
+  console.log('3/3 Verifying runtime tools…');
   const ffmpegPath = await resolveFfmpeg();
-  if (!ffmpegPath) throw new Error('FFmpeg nu a fost instalat de npm pentru această platformă. Setează FFMPEG_PATH către un binar compatibil.');
+  if (!ffmpegPath) throw new Error('npm did not provide FFmpeg for this platform. Set FFMPEG_PATH to a compatible binary.');
   const [ytDlpVersion, ffmpegVersion] = await Promise.all([
     toolVersion(ytDlpPath),
     toolVersion(ffmpegPath, ['-version']),
@@ -73,8 +73,8 @@ try {
 
   console.log(`\n✓ ${ytDlpVersion}`);
   console.log(`✓ ${ffmpegVersion}`);
-  console.log('\nSetup terminat. Pornește aplicația cu: npm run dev\n');
+  console.log('\nSetup complete. Start the app with: npm run dev\n');
 } catch (error) {
-  console.error(`\nSetup eșuat: ${error.message}\n`);
+  console.error(`\nSetup failed: ${error.message}\n`);
   process.exit(1);
 }

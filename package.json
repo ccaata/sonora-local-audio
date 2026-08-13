@@ -2,7 +2,7 @@
   "name": "sonora-local-audio",
   "version": "1.0.0",
   "private": true,
-  "description": "Interfață web locală pentru export audio cu metadate din conținut YouTube autorizat.",
+  "description": "Local web app for exporting authorized YouTube audio with artwork and editable metadata.",
   "license": "MIT",
   "engines": {
     "node": ">=22.12.0",

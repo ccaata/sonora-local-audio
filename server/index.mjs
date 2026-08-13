@@ -35,13 +35,13 @@ function validateRequestUrl(rawUrl, mode) {
   try {
     parsed = new URL(rawUrl);
   } catch {
-    throw new Error('Linkul nu este valid. Copiază URL-ul complet din YouTube.');
+    throw new Error('The link is invalid. Copy the complete URL from YouTube.');
   }
 
   const hostname = parsed.hostname.toLowerCase().replace(/^www\./, '');
   const allowedHosts = new Set(['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be']);
   if (parsed.protocol !== 'https:' || !allowedHosts.has(hostname)) {
-    throw new Error('Sunt acceptate doar linkuri HTTPS de pe YouTube sau YouTube Music.');
+    throw new Error('Only HTTPS links from YouTube or YouTube Music are accepted.');
   }
 
   const isShort = hostname === 'youtu.be';
@@ -50,10 +50,10 @@ function validateRequestUrl(rawUrl, mode) {
   const watchPlaylist = (parsed.pathname === '/watch' || isShort) && parsed.searchParams.has('list');
 
   if (mode === 'single' && !allowedVideoPath) {
-    throw new Error('Pentru o piesă folosește un link video, Shorts sau live, nu un canal.');
+    throw new Error('For a single track, use a video, Short, or live URL — not a channel URL.');
   }
   if (mode === 'playlist' && !isPlaylist && !watchPlaylist) {
-    throw new Error('Pentru playlist/mix folosește un link care conține parametrul „list”.');
+    throw new Error('For a playlist or mix, use a URL containing the “list” parameter.');
   }
   return parsed.toString();
 }
@@ -65,8 +65,8 @@ async function ensureTools() {
     await mkdir(jobsDir, { recursive: true });
 
     const [ytDlpPath, ffmpegPath] = await Promise.all([resolveYtDlp(), resolveFfmpeg()]);
-    if (!ytDlpPath) throw new Error('yt-dlp nu este disponibil. Rulează „npm run setup”.');
-    if (!ffmpegPath) throw new Error('FFmpeg nu este disponibil pentru această platformă. Rulează „npm run setup” sau setează FFMPEG_PATH.');
+    if (!ytDlpPath) throw new Error('yt-dlp is unavailable. Run “npm run setup”.');
+    if (!ffmpegPath) throw new Error('FFmpeg is unavailable for this platform. Run “npm run setup” or set FFMPEG_PATH.');
     return { ytDlpPath, ffmpegPath };
   })();
   return toolsPromise;
@@ -89,7 +89,7 @@ function runYtDlp(args, onLine) {
     child.on('close', (code) => {
       if (code === 0) return resolve({ stdout, stderr });
       const usefulError = stderr.split(/\r?\n/).filter((line) => /ERROR:|Sign in|unavailable|Unsupported URL/i.test(line)).pop();
-      reject(new Error(usefulError?.replace(/^.*ERROR:\s*/i, '') || 'yt-dlp nu a putut procesa acest link.')); 
+      reject(new Error(usefulError?.replace(/^.*ERROR:\s*/i, '') || 'yt-dlp could not process this link.'));
     });
   }));
 }
@@ -97,7 +97,7 @@ function runYtDlp(args, onLine) {
 function normalizeEntry(entry) {
   return {
     id: entry.id || '',
-    title: entry.track || entry.title || 'Fără titlu',
+    title: entry.track || entry.title || 'Untitled',
     artist: entry.artist || entry.creator || entry.uploader || entry.channel || '',
     channel: entry.channel || entry.uploader || '',
     thumbnail: entry.thumbnail || entry.thumbnails?.at(-1)?.url || '',
@@ -130,7 +130,7 @@ app.post('/api/inspect', async (req, res) => {
     const info = JSON.parse(stdout);
     const entries = Array.isArray(info.entries) ? info.entries.filter(Boolean).slice(0, limit).map(normalizeEntry) : [];
     if (mode === 'playlist' && entries.length === 0) {
-      throw new Error('YouTube nu expune public acest mix. Încearcă un playlist public; mixurile personalizate care cer contul nu sunt accesate prin cookie-uri Safari.');
+      throw new Error('YouTube does not expose this mix publicly. Try a public playlist; personalized mixes that require an account are not accessed through browser cookies.');
     }
     const normalized = normalizeEntry(info);
     res.json({
@@ -179,7 +179,7 @@ async function restoreCompletedJobs() {
           id,
           status: 'complete',
           progress: 100,
-          message: 'Playlist pregătit',
+          message: 'Playlist ready',
           createdAt: zipInfo.mtimeMs,
           completedAt: zipInfo.mtimeMs,
           filePath: zipPath,
@@ -197,7 +197,7 @@ async function restoreCompletedJobs() {
         id,
         status: 'complete',
         progress: 100,
-        message: 'Piesă pregătită',
+        message: 'Track ready',
         createdAt: fileInfo.mtimeMs,
         completedAt: fileInfo.mtimeMs,
         filePath: mp3Files[0],
@@ -242,7 +242,7 @@ async function processJob(job, request) {
   ];
 
   job.status = 'downloading';
-  job.message = 'Conectez sursa…';
+  job.message = 'Connecting to the source…';
   let currentItem = 1;
   let totalItems = isPlaylist ? request.limit : 1;
 
@@ -251,7 +251,7 @@ async function processJob(job, request) {
     if (itemMatch) {
       currentItem = Number(itemMatch[1]);
       totalItems = Number(itemMatch[2]);
-      job.message = `Piesa ${currentItem} din ${totalItems}`;
+      job.message = `Track ${currentItem} of ${totalItems}`;
     }
     const progressMatch = line.match(/\[download\]\s+([\d.]+)%/);
     if (progressMatch) {
@@ -259,13 +259,13 @@ async function processJob(job, request) {
       job.progress = isPlaylist
         ? Math.min(90, ((currentItem - 1 + itemProgress / 100) / totalItems) * 90)
         : Math.min(90, itemProgress * .9);
-      job.message = isPlaylist ? `Piesa ${currentItem} din ${totalItems}` : 'Descarc audio…';
+      job.message = isPlaylist ? `Track ${currentItem} of ${totalItems}` : 'Downloading audio…';
     }
-    if (/Embedding metadata|Embedding thumbnail|Post-process/i.test(line)) job.message = 'Scriu artwork-ul și tagurile…';
+    if (/Embedding metadata|Embedding thumbnail|Post-process/i.test(line)) job.message = 'Embedding artwork and tags…';
   });
 
   const mp3Files = await findFiles(mediaDir);
-  if (!mp3Files.length) throw new Error('Nu a rezultat niciun fișier MP3. Este posibil ca materialul să fie indisponibil.');
+  if (!mp3Files.length) throw new Error('No MP3 file was produced. The source may be unavailable.');
 
   if (!isPlaylist && request.metadata) {
     const tags = {
@@ -274,11 +274,11 @@ async function processJob(job, request) {
       ...(request.metadata.album ? { album: request.metadata.album } : {}),
     };
     const updated = NodeID3.update(tags, mp3Files[0]);
-    if (!updated) throw new Error('Fișierul a fost creat, dar tagurile personalizate nu au putut fi scrise.');
+    if (!updated) throw new Error('The file was created, but the custom tags could not be written.');
   }
 
   job.progress = 94;
-  job.message = isPlaylist ? 'Împachetez playlistul…' : 'Finalizez fișierul…';
+  job.message = isPlaylist ? 'Packaging the playlist…' : 'Finalizing the file…';
   if (mp3Files.length === 1 && !isPlaylist) {
     job.filePath = mp3Files[0];
     job.fileName = path.basename(mp3Files[0]);
@@ -291,7 +291,7 @@ async function processJob(job, request) {
     job.kind = 'zip';
   }
   job.progress = 100;
-  job.message = `${mp3Files.length} ${mp3Files.length === 1 ? 'piesă pregătită' : 'piese pregătite'}`;
+  job.message = `${mp3Files.length} ${mp3Files.length === 1 ? 'track ready' : 'tracks ready'}`;
   job.status = 'complete';
   job.completedAt = Date.now();
 }
@@ -311,16 +311,16 @@ app.post('/api/downloads', async (req, res) => {
       } : null,
     };
     if (mode === 'single' && (!request.metadata.title || !request.metadata.artist)) {
-      return res.status(400).json({ error: 'Titlul și artistul sunt obligatorii.' });
+      return res.status(400).json({ error: 'Title and artist are required.' });
     }
     const id = crypto.randomUUID();
-    const job = { id, status: 'queued', progress: 0, message: 'Pornesc…', createdAt: Date.now(), kind: null };
+    const job = { id, status: 'queued', progress: 0, message: 'Starting…', createdAt: Date.now(), kind: null };
     jobs.set(id, job);
     processJob(job, request).catch((error) => {
       console.error('[download]', error.message);
       job.status = 'error';
       job.error = error.message;
-      job.message = 'Export oprit';
+      job.message = 'Export stopped';
     });
     res.status(202).json({ id, status: job.status, progress: job.progress, message: job.message });
   } catch (error) {
@@ -330,21 +330,21 @@ app.post('/api/downloads', async (req, res) => {
 
 app.get('/api/downloads/:id', (req, res) => {
   const job = jobs.get(req.params.id);
-  if (!job) return res.status(404).json({ error: 'Descărcarea nu mai este disponibilă.' });
+  if (!job) return res.status(404).json({ error: 'This download is no longer available.' });
   res.json({ id: job.id, status: job.status, progress: job.progress, message: job.message, error: job.error, kind: job.kind });
 });
 
 app.get('/api/downloads/:id/file', async (req, res) => {
   const job = jobs.get(req.params.id);
-  if (!job || job.status !== 'complete' || !job.filePath) return res.status(404).json({ error: 'Fișierul nu este gata.' });
+  if (!job || job.status !== 'complete' || !job.filePath) return res.status(404).json({ error: 'The file is not ready.' });
   try {
     const resolvedFilePath = path.resolve(job.filePath);
     const resolvedJobDir = path.resolve(jobsDir, job.id);
     if (!resolvedFilePath.startsWith(`${resolvedJobDir}${path.sep}`)) {
-      return res.status(400).json({ error: 'Calea fișierului nu este validă.' });
+      return res.status(400).json({ error: 'The file path is invalid.' });
     }
     const fileInfo = await stat(resolvedFilePath);
-    if (!fileInfo.isFile()) throw Object.assign(new Error('Nu este fișier.'), { code: 'ENOENT' });
+    if (!fileInfo.isFile()) throw Object.assign(new Error('The target is not a file.'), { code: 'ENOENT' });
 
     const fallbackName = job.kind === 'zip' ? 'Sonora-playlist.zip' : 'Sonora-audio.mp3';
     const encodedName = encodeURIComponent(job.fileName || fallbackName).replace(/['()]/g, (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`);
@@ -359,7 +359,7 @@ app.get('/api/downloads/:id/file', async (req, res) => {
     if (error?.code === 'ECONNRESET' || res.destroyed) return;
     if (res.headersSent) return res.destroy(error);
     const statusCode = error?.code === 'ENOENT' ? 410 : 500;
-    res.status(statusCode).json({ error: statusCode === 410 ? 'Fișierul a expirat. Pornește din nou exportul.' : 'Fișierul nu a putut fi trimis.' });
+    res.status(statusCode).json({ error: statusCode === 410 ? 'The file expired. Start the export again.' : 'The file could not be sent.' });
   }
 });
 
@@ -377,12 +377,12 @@ setInterval(async () => {
 }, 30 * 60 * 1000).unref();
 
 app.listen(PORT, HOST, async () => {
-  console.log(`[api] Sonora rulează pe http://${HOST}:${PORT}`);
+  console.log(`[api] Sonora is running at http://${HOST}:${PORT}`);
   try {
     await ensureTools();
     await restoreCompletedJobs();
-    console.log('[api] yt-dlp și ffmpeg sunt gata');
+    console.log('[api] yt-dlp and FFmpeg are ready');
   } catch (error) {
-    console.error('[api] Setup incomplet:', error.message);
+    console.error('[api] Setup incomplete:', error.message);
   }
 });

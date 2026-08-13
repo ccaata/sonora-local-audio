@@ -6,7 +6,7 @@ let failed = false;
 async function check(label, resolvePath, versionArgs) {
   try {
     const binaryPath = await resolvePath();
-    if (!binaryPath) throw new Error('nu a fost găsit');
+    if (!binaryPath) throw new Error('not found');
     const version = await toolVersion(binaryPath, versionArgs);
     console.log(`✓ ${label}: ${version}`);
     console.log(`  ${binaryPath}`);
@@ -21,8 +21,8 @@ await check('yt-dlp', () => resolveYtDlp({ allowDownload: false }), ['--version'
 await check('FFmpeg', resolveFfmpeg, ['-version']);
 
 if (failed) {
-  console.error('\nRulează npm run setup pentru reparare.');
+  console.error('\nRun npm run setup to repair the installation.');
   process.exit(1);
 }
 
-console.log('\nTotul este pregătit.');
+console.log('\nEverything is ready.');

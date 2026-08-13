@@ -1,7 +1,7 @@
-# Politică de securitate
+# Security policy
 
-Raportează vulnerabilitățile printr-un GitHub Security Advisory privat, nu printr-un issue public.
+Please report vulnerabilities through a private GitHub Security Advisory, not a public issue.
 
-Include versiunea Node.js, sistemul de operare, pașii minimi de reproducere și impactul. Nu include cookie-uri, tokenuri, parole sau alte date personale.
+Include your Node.js version, operating system, minimal reproduction steps, and the expected impact. Do not include cookies, tokens, passwords, or other personal data.
 
-Sonora rulează local pe `127.0.0.1`. Schimbările care expun serverul în rețea, citesc cookie-uri din browser sau dezactivează validarea URL-urilor nu sunt acceptate implicit.
+Sonora runs on `127.0.0.1`. Changes that expose the server to the network, read browser cookies, or disable URL validation are not accepted by default.

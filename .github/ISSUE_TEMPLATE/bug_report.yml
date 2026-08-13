@@ -1,32 +1,32 @@
 name: Bug report
-description: Raportează un comportament reproductibil în Sonora.
+description: Report reproducible behavior in Sonora.
 title: "[Bug]: "
 labels: [bug]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: Problema
-      description: Ce s-a întâmplat și ce te așteptai să se întâmple?
+      label: Problem
+      description: What happened, and what did you expect instead?
     validations:
       required: true
   - type: input
     id: os
     attributes:
-      label: Sistem și arhitectură
+      label: Operating system and architecture
       placeholder: Windows 11 x64 / Ubuntu 24.04 x64 / macOS arm64
     validations:
       required: true
   - type: input
     id: node
     attributes:
-      label: Versiune Node.js
+      label: Node.js version
       placeholder: 22.18.0
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
-      label: Log relevant
-      description: Elimină cookie-uri, tokenuri și date personale înainte de a lipi logul.
+      label: Relevant log
+      description: Remove cookies, tokens, and personal information before pasting logs.
       render: shell

@@ -35,7 +35,7 @@ export function ytDlpAsset() {
     if (process.arch === 'arm64') return musl ? 'yt-dlp_musllinux_aarch64' : 'yt-dlp_linux_aarch64';
     if (process.arch === 'x64') return musl ? 'yt-dlp_musllinux' : 'yt-dlp_linux';
   }
-  throw new Error(`Platformă yt-dlp nesuportată automat: ${process.platform}/${process.arch}. Setează YT_DLP_PATH manual.`);
+  throw new Error(`Unsupported automatic yt-dlp platform: ${process.platform}/${process.arch}. Set YT_DLP_PATH manually.`);
 }
 
 export function bundledYtDlpPath() {
@@ -62,7 +62,7 @@ async function fetchBuffer(url) {
     redirect: 'follow',
     headers: { 'User-Agent': 'Sonora-Local-Audio-Setup/1.0' },
   });
-  if (!response.ok) throw new Error(`Descărcarea a eșuat: HTTP ${response.status} (${url})`);
+  if (!response.ok) throw new Error(`Download failed: HTTP ${response.status} (${url})`);
   return Buffer.from(await response.arrayBuffer());
 }
 
@@ -79,7 +79,7 @@ export async function installYtDlp({ force = false, log = console.log } = {}) {
   const asset = ytDlpAsset();
   const releaseBase = 'https://github.com/yt-dlp/yt-dlp/releases/latest/download';
   const temporaryPath = `${destination}.download`;
-  log(`Descarc ${asset} din release-ul oficial yt-dlp…`);
+  log(`Downloading ${asset} from the official yt-dlp release…`);
 
   try {
     const [binary, checksums] = await Promise.all([
@@ -91,11 +91,11 @@ export async function installYtDlp({ force = false, log = console.log } = {}) {
     const expectedChecksum = checksumLine?.trim().split(/\s+/)[0]?.toLowerCase();
     const actualChecksum = await sha256(temporaryPath);
     if (!expectedChecksum || !/^[a-f0-9]{64}$/.test(expectedChecksum) || actualChecksum !== expectedChecksum) {
-      throw new Error(`Checksum SHA-256 invalid pentru ${asset}. Fișierul nu va fi folosit.`);
+      throw new Error(`Invalid SHA-256 checksum for ${asset}. The file will not be used.`);
     }
     await rename(temporaryPath, destination);
     if (process.platform !== 'win32') await chmod(destination, 0o755);
-    log('yt-dlp instalat și verificat SHA-256.');
+    log('yt-dlp installed and SHA-256 verified.');
     return destination;
   } catch (error) {
     await unlink(temporaryPath).catch(() => {});

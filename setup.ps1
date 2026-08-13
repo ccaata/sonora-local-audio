@@ -4,7 +4,7 @@ $ProjectDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location -LiteralPath $ProjectDirectory
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-    Write-Error "Node.js 22.12+ nu este instalat. Descarca versiunea LTS de la https://nodejs.org/"
+    Write-Error "Node.js 22.12+ is not installed. Download the current LTS release from https://nodejs.org/"
     exit 1
 }
 

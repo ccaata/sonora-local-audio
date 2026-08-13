@@ -34,7 +34,7 @@ You need [Node.js 22.12+](https://nodejs.org/). No Python, Homebrew, apt, or win
 ### Windows PowerShell
 
 ```powershell
-git clone <REPOSITORY-URL> sonora
+git clone https://github.com/ccaata/sonora-local-audio.git sonora
 cd sonora
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 npm run dev
@@ -43,7 +43,7 @@ npm run dev
 ### macOS / Linux
 
 ```bash
-git clone <REPOSITORY-URL> sonora
+git clone https://github.com/ccaata/sonora-local-audio.git sonora
 cd sonora
 chmod +x setup.sh
 ./setup.sh
