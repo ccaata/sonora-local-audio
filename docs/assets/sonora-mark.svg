@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">Sonora</title>
+  <desc id="desc">Simbol muzical verde pe fundal negru.</desc>
+  <rect width="96" height="96" rx="24" fill="#0d0e0c"/>
+  <circle cx="48" cy="48" r="33" fill="#c7ff42"/>
+  <path d="M44 31v31.5a8.5 8.5 0 1 1-4-7.2V36l23-4.5V56a8.5 8.5 0 1 1-4-7.2V31l-15 3v-3Z" fill="#0d0e0c"/>
+</svg>

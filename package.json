@@ -1,0 +1,38 @@
+{
+  "name": "sonora-local-audio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interfață web locală pentru export audio cu metadate din conținut YouTube autorizat.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10"
+  },
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "setup:tools": "node scripts/setup.mjs --skip-install",
+    "doctor": "node scripts/doctor.mjs",
+    "dev": "concurrently --kill-others-on-fail -n api,web -c yellow,green \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "node --watch server/index.mjs",
+    "dev:web": "vite",
+    "build": "vite build",
+    "check": "node --check server/index.mjs && node --check scripts/runtime-tools.mjs && node --check scripts/setup.mjs && node --check scripts/doctor.mjs && npm run build",
+    "start": "node server/index.mjs"
+  },
+  "dependencies": {
+    "@fontsource/dm-mono": "^5.2.6",
+    "@fontsource/manrope": "^5.2.6",
+    "archiver": "^7.0.1",
+    "express": "^5.1.0",
+    "ffmpeg-static": "5.3.0",
+    "node-id3": "^0.2.9"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.0",
+    "concurrently": "^9.2.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "vite": "^7.1.0"
+  }
+}
