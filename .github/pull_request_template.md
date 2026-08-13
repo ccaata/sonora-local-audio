@@ -1,12 +1,11 @@
-## Ce s-a schimbat
+## What changed
 
 
-## Cum am verificat
+## How I verified it
 
 - [ ] `npm run doctor`
 - [ ] `npm run check`
-- [ ] test la 375 px, 768 px și 1440 px dacă am modificat UI-ul
+- [ ] Tested at 375 px, 768 px, and 1440 px when the UI changed
 
-## Limitări
-
+## Limitations
 
